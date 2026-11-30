@@ -3,8 +3,8 @@
 \newcommand{\AUTHORNAME}{Yitzchak Shmalo}
 \newcommand{\AFFILIATION}{Einstein Institute of Mathematics, The Hebrew University of Jerusalem, Jerusalem, Israel}
 \newcommand{\AUTHOREMAIL}{yitzchak.shmalo@gmail.com}
-\newcommand{\FUNDING}{The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation programme (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19), and by the Israel Science Foundation (ISF Grant 4101/25).}
-\newcommand{\ACKNOWLEDGMENTS}{The final manuscript was audited by Claude Opus~5.5 (Anthropic), which checked the proofs and the cited results against the sources. }
+\newcommand{\FUNDING}{The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation programme (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).}
+\newcommand{\ACKNOWLEDGMENTS}{The author thanks Russell Lyons for reading the paper, for adding the results in \cref{thm:tree,thm:graph}, and for his suggestions. The final manuscript was audited by Claude Opus~5.5 (Anthropic), which checked the proofs and the cited results against the sources. }
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -18,6 +18,8 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
@@ -25,11 +27,15 @@
 \crefname{proposition}{Proposition}{Propositions}
 \crefname{lemma}{Lemma}{Lemmas}
 \crefname{corollary}{Corollary}{Corollaries}
+\crefname{definition}{Definition}{Definitions}
 \crefname{remark}{Remark}{Remarks}
 \crefname{section}{Section}{Sections}
 
 \DeclareMathOperator{\br}{br}
+\DeclareMathOperator{\gr}{gr}
 \DeclareMathOperator{\dist}{dist}
+\newcommand{\ugr}{\overline{\gr}}
+\newcommand{\lgr}{\underline{\gr}}
 
 \usepackage{xurl}
 \setlength{\emergencystretch}{3em}
@@ -42,109 +48,212 @@
 \email{\AUTHOREMAIL}
 
 \subjclass[2020]{Primary 05C05, 60K35; Secondary 20F65, 05C25}
-\keywords{Branching number, growth rate, geodesic spanning tree, Cayley graph, quasi-transitive graph, percolation on trees}
+\keywords{Branching number, growth rate, geodesic spanning tree, Cayley graph, quasi-transitive graph, subperiodic tree, Furstenberg's theorem, percolation on trees}
 
 \begin{abstract}
-A spanning tree $T$ of a graph $G$, rooted at a vertex $o$, is geodesic if the distance from $o$ to every vertex is the same in $T$ as in $G$. Lyons and Peres asked whether every geodesic spanning tree of the Cayley graph of a finitely generated group of growth rate $b$ has branching number $b$; they proved this for the lexicographically minimal tree. We show that the answer is yes, and more generally that every geodesic spanning tree of an infinite, connected, locally finite, quasi-transitive graph has branching number equal to the growth rate of the graph. Consequently the critical probability of Bernoulli percolation on any such tree is $1/b$.
+A spanning tree $T$ of a graph $G$, rooted at a vertex $o$, is geodesic if the distance from $o$ to every vertex is the same in $T$ as in $G$. Lyons asked whether every geodesic spanning tree of the Cayley graph of a finitely generated group of growth rate $b$ has branching number $b$; this is known for the lexicographically minimal tree. We show that the answer is yes, for every geodesic spanning tree of an infinite, connected, locally finite, quasi-transitive graph. The proof rests on a theorem on rooted trees: if the number of vertices in the first $n$ levels below every vertex is at most a constant multiple of the number of vertices in the ball of radius $n$ about the root, then the branching number equals the growth rate. This gives a new proof of Furstenberg's theorem on subperiodic trees, as reinterpreted by Lyons, and a version for graphs covers spanning trees whose distances from the root exceed the graph distances by no more than a constant.
 \end{abstract}
 
 \maketitle
 
 \section{Introduction}
 
-Let $G$ be an infinite, connected, locally finite graph and $o$ a vertex of $G$. Write $|x|=\dist_G(o,x)$, $B_n(x)$ for the ball of radius $n$ about $x$ and $S_n=\{x:|x|=n\}$. A spanning tree $T$ of $G$ rooted at $o$ is a \emph{geodesic subtree} if $\dist_T(o,x)=|x|$ for every vertex $x$. Such trees exist in every connected graph: give each $x\ne o$ a parent among its neighbours in $S_{|x|-1}$ (a breadth-first search tree is an example). Level $n$ of a geodesic spanning tree is exactly the sphere $S_n$.
+Let $G$ be an infinite, connected, locally finite graph and $o$ a vertex of $G$. Write $D_G$ for the graph distance in $G$, and $D_T$ for the graph distance in a spanning tree $T$. Write $|x|=D_G(o,x)$ and $B_n(x)=\{y:D_G(x,y)\le n\}$. A spanning tree $T$ of $G$ rooted at $o$ is \emph{geodesic} if $D_T(o,x)=|x|$ for every vertex $x$. Such trees exist in every connected graph: give each $x\ne o$ a parent among its neighbours $y$ with $|y|=|x|-1$ (a breadth-first search tree is an example).
 
-The branching number of a tree $T$ rooted at $o$ is
+For a rooted tree $(T,o)$ we write $|x|$ for the distance from $o$ to $x$ in $T$, $T_n=\{x:|x|=n\}$ for level $n$, and $B_n(o)=\{x:|x|\le n\}$. The \emph{branching number} of an infinite, locally finite tree $T$ is
 \[
 \br T=\sup\Bigl\{\lambda\ge1:\ \inf_{\Pi}\sum_{e\in\Pi}\lambda^{-|e|}>0\Bigr\},
 \]
-where $\Pi$ ranges over the finite sets of edges separating $o$ from infinity and $|e|$ is the distance from $o$ to the endpoint of $e$ farther from $o$ \cite[Section~1.2]{LP}. The branching number was introduced by Lyons \cite{Lyons1990}. By a theorem of Lyons \cite{Lyons1990}, $\br T$ governs random walk and percolation on $T$; in particular the critical probability of Bernoulli percolation on $T$ is $1/\br T$.
+where $\Pi$ ranges over the edge cutsets of $T$, that is, the sets of edges meeting every infinite ray from $o$, and $|e|$ is the distance from $o$ to the endpoint of $e$ farther from $o$ \cite[Section~1.2]{LP}. The lower and upper growth rates are $\lgr T=\liminf_n|T_n|^{1/n}$ and $\ugr T=\limsup_n|T_n|^{1/n}$, and the growth rate $\gr T$ is their common value when they agree. The branching number was introduced by Lyons \cite{Lyons1990}, who showed that it governs random walk and percolation on $T$; in particular the critical probability of Bernoulli percolation on $T$ is $1/\br T$. Always $\br T\le\lgr T$ \cite[Section~1.2]{LP}, and the inequality can be strict.
 
-Lyons and Peres \cite[Question~3.12]{LP} ask the following. \emph{If $T$ is a geodesic spanning tree of the Cayley graph of a finitely generated group of growth rate $b$, is $\br T=b$?} They show that the answer is yes for the lexicographically minimal geodesic tree, which is subperiodic, so that its branching number equals its growth by a theorem of Furstenberg \cite{Furstenberg1970} (see \cite[Section~3.4]{LP}). A general geodesic tree need not be subperiodic: the choice of parent at each vertex is arbitrary, and the subtrees below different vertices of the same sphere can look very different. Liu and Xiang \cite[Section~3.2]{LX} obtain $\br T=\operatorname{gr}G$ in a quasi-transitive graph after constructing a lexicographic geodesic tree. Their Lemma~3.5 is worded more generally, but its proof goes through subperiodicity and does not cover an arbitrary geodesic spanning tree. We give a direct proof for every such tree.
+Lyons asked the following question in \cite{Lyons1995}, and Lyons and Peres repeat it as \cite[Question~3.12]{LP}. \emph{If $T$ is a geodesic spanning tree of the Cayley graph of a finitely generated group of growth rate $b$, is $\br T=b$?} The answer is known to be yes for the lexicographically minimal geodesic tree, which is subperiodic, so that its branching number equals its growth rate by a theorem of Furstenberg \cite{Furstenberg1967}, as reinterpreted by Lyons \cite{Lyons1990} (see \cite[Theorem~3.8 and Section~3.4]{LP}). A general geodesic tree need not be subperiodic: the choice of parent at each vertex is arbitrary, and the subtrees below different vertices of the same sphere can look very different. Liu and Xiang \cite[Section~3.2]{LX} obtain $\br T=\gr G$ in a quasi-transitive graph after constructing a lexicographic geodesic tree. Their Lemma~3.5 is worded more generally, but its proof goes through subperiodicity and does not cover an arbitrary geodesic spanning tree. We answer the question for every geodesic spanning tree.
 
 \begin{theorem}\label{thm:main}
-Let $G$ be an infinite, connected, locally finite, quasi-transitive graph with growth rate $b$, and let $T$ be a geodesic spanning tree of $G$ rooted at $o$. Then $\br T=b$. If $G$ is vertex-transitive, then $\sum_{e\in\Pi}b^{-|e|}\ge 1$ for every finite edge cutset $\Pi$ of $T$.
+Let $G$ be an infinite, connected, locally finite, quasi-transitive graph with growth rate $b$, and let $T$ be a geodesic spanning tree of $G$ rooted at $o$. Then $\br T=b$. If $G$ is vertex-transitive, then $\sum_{e\in\Pi}b^{-|e|}\ge 1$ for every edge cutset $\Pi$ of $T$.
 \end{theorem}
 
+In particular, every geodesic spanning tree of a Cayley graph of an infinite finitely generated group of growth rate $b$ has branching number $b$, and Bernoulli($p$) percolation on it has critical probability $1/b$ \cite{Lyons1990}. However the parents are chosen, a geodesic spanning tree of a Cayley graph is as bushy, in the sense of cutsets and percolation, as the group is large.
+
+For $\lambda\ge1$, the random walk $\mathrm{RW}_\lambda$ on $G$ is the nearest-neighbour random walk associated to the electrical network on $G$ in which the edge $e$ has conductance $\lambda^{-|e|}$, where $|e|$ is the distance from $o$ to the endpoint of $e$ farther from $o$. From a vertex $x$, each edge leading to a vertex closer to $o$ is $\lambda$ times as likely to be taken as each other edge at $x$ \cite{Lyons1995}. Let $\lambda_c(G)=\inf\{\lambda\ge1:\mathrm{RW}_\lambda \text{ is recurrent}\}$.
+
 \begin{corollary}\label[corollary]{cor:cayley}
-Every geodesic spanning tree of a Cayley graph of an infinite finitely generated group of growth rate $b$ has branching number $b$, and Bernoulli($p$) percolation on it has critical probability $1/b$.
+Let $G$ be an infinite, connected, locally finite, quasi-transitive graph with growth rate $b$. Then $\mathrm{RW}_\lambda$ on $G$ is transient for $1\le\lambda<b$ and recurrent for $\lambda>b$, so $\lambda_c(G)=b$.
 \end{corollary}
 
-The proof uses no structure of $T$ beyond the geodesic property. Seen from its own root, the subtree below a vertex $v$ embeds into $G$ preserving distances from its root, and transitivity lets us compare every such subtree with the whole graph at once. The comparison is made with a generating function evaluated just above $b$, where it blows up.
+For Cayley graphs \cref{cor:cayley} is due to Lyons \cite{Lyons1995}, whose proof uses a lexicographically minimal geodesic spanning tree. The same holds for every ball quasisubregular graph (\cref{def:graph}); see \cref{sec:graph}.
 
-Some transitivity is needed, because level sizes alone do not determine the branching number. Hang a finite binary tree of height $n$ from the $n$th vertex of a ray. The levels of the resulting tree grow like $2^{n/2}$, but a single edge of the ray at depth $N$ is a cutset, so the branching number is $1$.
+\subsection*{A theorem on rooted trees}
+The proof of \cref{thm:main} uses only one property of $T$: below every vertex, the tree is no larger, ball for ball, than a fixed multiple of the tree seen from its root. The next two theorems, in this generality, and the terminology in them are due to Lyons (personal communication, after seeing a previous draft of this paper). The first is a theorem on rooted trees with this property and contains Furstenberg's theorem on subperiodic trees (\cref{cor:furstenberg}); the second extends \cref{thm:main} to rough-geodesic spanning trees.
 
-\section{Proof}
+For a vertex $x$ of a rooted tree $(T,o)$, let $D(x)$ be the set consisting of $x$ and its descendants.
 
-Throughout, $G$ is as in \cref{thm:main}. Fix representatives $o_1,\dots,o_k$ of the orbits of the automorphism group of $G$ and set $R=\max_i\dist(o,o_i)$. Since $G$ is locally finite and connected, $|B_n(x)|$ depends only on the orbit of $x$.
+\begin{definition}\label[definition]{def:tree}
+Let $(T,o)$ be an infinite, locally finite rooted tree, and write $B_n^+(x):=\{y\in D(x)\,;\ |y|\le|x|+n\}$. Note that $B_n^+(o)=B_n(o)$.
+\begin{enumerate}
+\item $T$ is \emph{quasisubperiodic} if
+\[
+c:=\sup_{n,\,x}\frac{|B_n^+(x)|}{|B_n(o)|}<\infty .
+\]
+We also write $c(T,o)$ for this supremum.
+\item $T$ is \emph{quasispherical} if ${\rm br}\,T=\overline{{\rm gr}}\,T$.
+\end{enumerate}
+\end{definition}
+
+Since $|T_n|\le|B_n(o)|\le(n+1)\max_{k\le n}|T_k|$, the upper growth rate is also $\limsup_n|B_n(o)|^{1/n}$.
+
+\begin{theorem}\label{thm:tree}
+Let $(T,o)$ be an infinite, locally finite rooted tree. Suppose that $c:=\sup_{n,x}|B_n^+(x)|/|B_n(o)|<\infty$. Then $T$ is quasispherical, i.e., ${\rm br}\,T=\overline{{\rm gr}}\,T$, and
+\[
+\sum_{e\in\Pi}b^{-|e|}\ \ge\ c^{-1}
+\]
+for every edge cutset $\Pi$ of $(T,o)$, where $b={\rm br}\,T$. Moreover the growth rate exists: $b=\gr T=\lim_n|B_n(o)|^{1/n}$.
+\end{theorem}
+
+Recall \cite{Lyons1990}, \cite[Section~3.3]{LP} that a rooted tree $(T,o)$ is \emph{$N$-subperiodic} if for every vertex $x$ there is an injective, adjacency-preserving map $f:D(x)\to D(f(x))$ with $|f(x)|\le N$, and \emph{subperiodic} if it is $N$-subperiodic for some $N$. Here $D(x)$ carries the tree structure induced from $T$.
+
+\begin{corollary}[Furstenberg, Lyons]\label[corollary]{cor:furstenberg}
+Let $T$ be an infinite, locally finite, $N$-subperiodic tree, and let $\Delta$ be the largest number of children of a vertex of $T$. Then $(T,o)$ is quasisubperiodic with $c(T,o)\le\sum_{j=0}^N\Delta^j$. Consequently $\gr T$ exists, $\br T=\gr T$, and $\sum_{e\in\Pi}(\gr T)^{-|e|}\ge\bigl(\sum_{j=0}^N\Delta^j\bigr)^{-1}$ for every edge cutset $\Pi$.
+\end{corollary}
+
+Furstenberg \cite{Furstenberg1967} dealt with the case $N=0$; the general case is due to Lyons \cite{Lyons1990}, \cite[Theorem~3.8]{LP}.
+
+\subsection*{A version for graphs}
+The geodesic property can be relaxed, and quasi-transitivity can be replaced by a comparison of balls.
+
+\begin{definition}\label[definition]{def:graph}
+Let $G=(V,E)$ be an infinite, connected, locally finite graph.
+\begin{enumerate}
+\item $G$ is \emph{ball quasisubregular} if
+\[
+\forall y\in V\quad\sup_{x\in V,\ n\ge0}\frac{|B_n(x)|}{|B_n(y)|}<\infty .
+\]
+In fact, it suffices to require this for a single $y$ (\cref{rem:onevertex}).
+\item A spanning tree $T$ of $G$ is a \emph{rough-geodesic spanning tree} if for some (hence, every) vertex $o$,
+\[
+\sup_x\bigl[D_T(o,x)-D_G(o,x)\bigr]<\infty .
+\]
+For the root $o$ we write $k$ for this supremum.
+\end{enumerate}
+\end{definition}
+
+Every quasi-transitive graph is ball quasisubregular, and every geodesic spanning tree is rough-geodesic with $k=0$.
+
+\begin{theorem}\label{thm:graph}
+Let $G=(V,E)$ be an infinite, connected, locally finite, ball quasisubregular graph, and let $T$ be a rough-geodesic spanning tree of $G$, rooted at $o$. Then $T$ is quasispherical with growth equal to that of $G$. More precisely, $T$ is quasisubperiodic, the growth rate $b=\lim_n|B_n(o)|^{1/n}$ of $G$ exists, and $\br T=\gr T=b$. If $k$ is as in \cref{def:graph} and $C=\sup_{x,n}|B_n(x)|/|B_n(o)|$, $M=\sup_x|B_1(x)|$, then $\sum_{e\in\Pi}b^{-|e|}\ge(CM^k)^{-1}$ for every edge cutset $\Pi$ of $T$.
+\end{theorem}
+
+The proof of \cref{thm:tree} compares each descendant subtree with the whole tree through a generating function evaluated just above $b$, where it blows up. No individual subtree is required to be large. Some hypothesis of this kind is needed, because level sizes alone do not determine the branching number. Hang a finite binary tree of height $n$ from the $n$th vertex of a ray. The levels of the resulting tree grow like $2^{n/2}$, but a single edge of the ray at depth $m$ is a cutset, so the branching number is $1$. In this tree $|B_n^+(x)|/|B_n(o)|$ is unbounded: take $x$ the root of a binary tree of large height.
+
+\Cref{thm:tree} is proved in \cref{sec:tree}, and \cref{cor:furstenberg}, \cref{thm:graph}, \cref{thm:main} and \cref{cor:cayley} in \cref{sec:graph}.
+
+\section{The theorem on rooted trees}\label{sec:tree}
+
+Throughout this section $(T,o)$ is as in \cref{thm:tree}, $|x|$ is the depth of $x$ and $c=c(T,o)$. Since $B_n^+(o)=B_n(o)$, we have $c\ge1$.
 
 \begin{lemma}\label[lemma]{lem:growth}
-Let $f(n)=\max_i|B_n(o_i)|$. The limit $b=\lim_n f(n)^{1/n}$ exists, equals $\lim_n|B_n(o)|^{1/n}$, and $|B_n(o)|\ge b^{\,n-R}$ for every $n\ge R$.
+For all $m,n\ge0$, $|B_{m+n}(o)|\le(1+c)\,|B_m(o)|\,|B_n(o)|$. Consequently $b=\lim_n|B_n(o)|^{1/n}$ exists, and $|B_n(o)|\ge b^n/(1+c)$ for every $n$.
 \end{lemma}
 
 \begin{proof}
-Every point of $B_{m+n}(o_j)$ lies within distance $n$ of a point of $B_m(o_j)$, so $B_{m+n}(o_j)$ is covered by the balls $B_n(x)$, $x\in B_m(o_j)$, each of size at most $f(n)$. Hence $f(m+n)\le f(m)f(n)$, and by Fekete's lemma \cite{Fekete1923} $b=\lim f(n)^{1/n}=\inf_n f(n)^{1/n}$ exists and $f(n)\ge b^n$ for all $n$. Since $B_{n-R}(o_i)\subseteq B_n(o)\subseteq B_{n+R}(o_i)$ for each $i$, we get $f(n-R)\le|B_n(o)|\le f(n+R)$, which gives both remaining claims.
+A vertex $y$ with $m<|y|\le m+n$ has a unique ancestor $x$ with $|x|=m$, and $y\in B_n^+(x)$. Hence
+\[
+B_{m+n}(o)\subseteq B_m(o)\cup\bigcup_{x\in T_m}B_n^+(x),
+\]
+so $|B_{m+n}(o)|\le|B_m(o)|+c\,|T_m|\,|B_n(o)|\le(1+c)|B_m(o)||B_n(o)|$. Put $f(n)=(1+c)|B_n(o)|$. Then $f(m+n)\le f(m)f(n)$, and by Fekete's lemma \cite{Fekete1923} the limit $b=\lim_nf(n)^{1/n}=\lim_n|B_n(o)|^{1/n}$ exists and equals $\inf_nf(n)^{1/n}$. In particular $f(n)\ge b^n$.
 \end{proof}
 
-For $x\in V(G)$ and $t>b$ put $Z_x(t)=\sum_{y}t^{-\dist(x,y)}$ and $Z(t)=Z_o(t)$. Summing by spheres and then by parts,
-\begin{equation}\label{eq:Z}
-Z(t)=\sum_{n\ge0}|S_n|\,t^{-n}=\Bigl(1-\frac1t\Bigr)\sum_{n\ge0}|B_n(o)|\,t^{-n},
-\end{equation}
-which is finite for $t>b$ by \cref{lem:growth}.
+For $t>b$ put
+\[
+Z(t)=\sum_{x\in T}t^{-|x|}=\sum_{n\ge0}|T_n|\,t^{-n}=\Bigl(1-\frac1t\Bigr)\sum_{n\ge0}|B_n(o)|\,t^{-n},
+\]
+where the last equality is summation by parts, using $|T_n|=|B_n(o)|-|B_{n-1}(o)|$ and $|B_n(o)|t^{-n}\to0$. The series converge for $t>b$ by \cref{lem:growth}.
 
 \begin{lemma}\label[lemma]{lem:blowup}
-If $b>1$, then $Z(t)\to\infty$ as $t\downarrow b$.
+$Z(t)\to\infty$ as $t\downarrow b$.
 \end{lemma}
 
 \begin{proof}
-By \eqref{eq:Z} and \cref{lem:growth}, $Z(t)\ge(1-1/t)\,b^{-R}\sum_{n\ge R}(b/t)^n$, and the series diverges as $t\downarrow b$.
-\end{proof}
-
-For a vertex $v$ write $D(v)$ for the set consisting of $v$ and its descendants in $T$.
-
-\begin{lemma}\label[lemma]{lem:radial}
-If $x\in D(v)$, then $\dist_G(v,x)=|x|-|v|$.
-\end{lemma}
-
-\begin{proof}
-The path from $o$ to $x$ in $T$ passes through $v$, and $T$ is geodesic, so $|x|=|v|+\dist_T(v,x)\ge|v|+\dist_G(v,x)\ge|x|$.
+If $b>1$, then by \cref{lem:growth}, $Z(t)\ge(1-1/t)(1+c)^{-1}\sum_{n\ge0}(b/t)^n=(1-1/t)(1+c)^{-1}(1-b/t)^{-1}$, which tends to infinity as $t\downarrow b$. If $b=1$, then $|B_n(o)|\ge n+1$ because $T$ is infinite, so $Z(t)\ge(1-1/t)\sum_{n\ge0}(n+1)t^{-n}=(1-1/t)^{-1}$, which tends to infinity as $t\downarrow1$.
 \end{proof}
 
 \begin{lemma}\label[lemma]{lem:subtree}
 For every vertex $v$ and every $t>b$,
 \[
-\sum_{x\in D(v)}t^{-|x|}\le t^{R}\,t^{-|v|}\,Z(t).
+\sum_{x\in D(v)}t^{-|x|}\le c\,t^{-|v|}\,Z(t).
 \]
 \end{lemma}
 
 \begin{proof}
-Choose $i$ and an automorphism $\varphi$ of $G$ with $\varphi(v)=o_i$. By \cref{lem:radial}, $|x|=|v|+\dist(o_i,\varphi(x))$ for $x\in D(v)$, and $\varphi$ is injective, so
+Let $a_n$ be the number of descendants of $v$ at depth $|v|+n$, so that $|B_n^+(v)|=a_0+\dots+a_n\le c|B_n(o)|$. Summing by parts as above,
 \[
-\sum_{x\in D(v)}t^{-|x|}=t^{-|v|}\sum_{x\in D(v)}t^{-\dist(o_i,\varphi(x))}\le t^{-|v|}Z_{o_i}(t).
+\sum_{x\in D(v)}t^{-|x|}=t^{-|v|}\sum_{n\ge0}a_nt^{-n}=t^{-|v|}\Bigl(1-\frac1t\Bigr)\sum_{n\ge0}|B_n^+(v)|\,t^{-n}\le c\,t^{-|v|}\Bigl(1-\frac1t\Bigr)\sum_{n\ge0}|B_n(o)|\,t^{-n},
 \]
-Finally $\dist(o,y)\le R+\dist(o_i,y)$ for every $y$, so $Z_{o_i}(t)\le t^{R}Z(t)$, since $t>b\ge1$.
+and the last sum is $c\,t^{-|v|}Z(t)$.
+\end{proof}
+
+\begin{proof}[Proof of \cref{thm:tree}]
+\emph{Lower bound.} Let $\Pi$ be an edge cutset, let $P$ be the set of far endpoints of the edges of $\Pi$, and let $K$ be the component of $o$ in $T$ with the edges of $\Pi$ removed. If $K$ were infinite, K\H{o}nig's lemma would give an infinite ray from $o$ inside $K$, which avoids $\Pi$; so $K$ is finite. If $x\notin K$, the path from $o$ to $x$ leaves $K$ through an edge of $\Pi$, whose far endpoint $v\in P$ is an ancestor of $x$; thus $x\in D(v)$. Using \cref{lem:subtree}, for $t>b$,
+\[
+Z(t)\le\sum_{x\in K}t^{-|x|}+\sum_{v\in P}\ \sum_{x\in D(v)}t^{-|x|}\le|K|+c\,Z(t)\sum_{e\in\Pi}t^{-|e|}.
+\]
+Since $t^{-|e|}\le b^{-|e|}$, dividing by $Z(t)$ gives $1\le|K|/Z(t)+c\sum_{e\in\Pi}b^{-|e|}$. Letting $t\downarrow b$ and using \cref{lem:blowup}, we obtain
+\[
+\sum_{e\in\Pi}b^{-|e|}\ge\frac1c .
+\]
+The bound is uniform in $\Pi$, so $\br T\ge b$.
+
+\emph{Upper bound.} By \cref{lem:growth} and $|T_n|\le|B_n(o)|$, $\ugr T\le b$. Hence $b\le\br T\le\lgr T\le\ugr T\le b$, so all four are equal. In particular $\gr T$ exists, equals $b$, and $\br T=\ugr T$.
+\end{proof}
+
+\section{Proofs of the remaining results}\label{sec:graph}
+
+\begin{proof}[Proof of \cref{cor:furstenberg}]
+Let $x$ be a vertex and $f:D(x)\to D(w)$, $w=f(x)$, $|w|\le N$, an injective adjacency-preserving map. An injective adjacency-preserving map between trees sends paths to paths, so it sends a descendant of $x$ at depth $|x|+n$ to a descendant of $w$ at depth $|w|+n$. Hence $|B_n^+(x)|\le|B_n^+(w)|\le|B_{n+N}(o)|$. Each vertex has at most $\Delta$ children, and $\Delta<\infty$ because the children of any vertex map injectively to the children of a vertex of depth at most $N$, of which there are finitely many. So $|T_{n+j}|\le\Delta^j|T_n|$ and
+\[
+|B_{n+N}(o)|\le|B_n(o)|+\sum_{j=1}^N|T_{n+j}|\le\Bigl(\sum_{j=0}^N\Delta^j\Bigr)|B_n(o)|.
+\]
+Thus $c(T,o)\le\sum_{j=0}^N\Delta^j$, and \cref{thm:tree} gives the rest.
+\end{proof}
+
+In the remaining proofs $G$ is an infinite, connected, locally finite graph and $B_n(x)$ is the ball in $G$. For every vertex $z$ and every $m$, $B_{m+1}(z)=\bigcup_{y\in B_m(z)}B_1(y)$, so
+\begin{equation}\label{eq:step}
+|B_{m+j}(z)|\le M^j|B_m(z)|\qquad\text{where } M=\sup_x|B_1(x)|.
+\end{equation}
+
+\begin{remark}\label[remark]{rem:onevertex}
+Suppose $C_y=\sup_{x,n}|B_n(x)|/|B_n(y)|<\infty$ for one vertex $y$. Then $M\le C_y|B_1(y)|<\infty$. For another vertex $y'$ at distance $d$ from $y$, $B_n(y)\subseteq B_{n+d}(y')$, so by \eqref{eq:step} $|B_n(x)|\le C_y|B_n(y)|\le C_yM^d|B_n(y')|$; thus $C_{y'}\le C_yM^d$. Similarly, if $D_T(o,x)-D_G(o,x)\le k$ for all $x$ and $o'$ is another vertex, then $D_T(o',x)-D_G(o',x)\le k+D_T(o,o')+D_G(o,o')$.
+\end{remark}
+
+\begin{proof}[Proof of \cref{thm:graph}]
+Write $|x|_G=D_G(o,x)$ and $|x|_T=D_T(o,x)$, so that $|x|_G\le|x|_T\le|x|_G+k$. Let $B_n^T(o)=\{x:|x|_T\le n\}$ and let $B_n^+(v)$ be taken in $(T,o)$. We have $M<\infty$ by \cref{rem:onevertex}.
+
+Let $v$ be a vertex and $x\in D(v)$. The path in $T$ from $o$ to $x$ passes through $v$, so $|x|_T=|v|_T+D_T(v,x)\ge|v|_T+D_G(v,x)$. Hence if $|x|_T\le|v|_T+n$ then $D_G(v,x)\le n$, that is,
+\[
+B_n^+(v)\subseteq B_n(v),\qquad |B_n^+(v)|\le|B_n(v)|\le C|B_n(o)|.
+\]
+On the other hand $B_{n-k}(o)\subseteq B^T_n(o)\subseteq B_n(o)$ for $n\ge k$, because $|x|_T\le|x|_G+k$ and $|x|_G\le|x|_T$. By \eqref{eq:step}, $|B_n(o)|\le M^k|B_{n-k}(o)|\le M^k|B_n^T(o)|$ for $n\ge k$, and for $n<k$ we have $|B_n(o)|\le M^n\le M^k|B^T_n(o)|$. Therefore
+\[
+|B_n^+(v)|\le CM^k|B^T_n(o)|\qquad\text{for all } v,n,
+\]
+so $(T,o)$ is quasisubperiodic with $c(T,o)\le CM^k$. By \cref{thm:tree}, $\gr T=\lim_n|B^T_n(o)|^{1/n}$ exists, $\br T=\gr T$, and $\sum_{e\in\Pi}(\gr T)^{-|e|}\ge(CM^k)^{-1}$. Finally $M^{-k}|B_n(o)|\le|B^T_n(o)|\le|B_n(o)|$, so $\lim_n|B_n(o)|^{1/n}$ exists and equals $\gr T$.
 \end{proof}
 
 \begin{proof}[Proof of \cref{thm:main}]
-\emph{Upper bound.} The edges at level $n$ of $T$ form a cutset of size $|S_n|\le|B_n(o)|$. For $\lambda>b$, \cref{lem:growth} gives $\sum_{|e|=n}\lambda^{-n}\le|B_n(o)|\lambda^{-n}\to0$, so $\br T\le b$.
-
-\emph{Lower bound.} Every finite edge cutset has at least one edge, so $\br T\ge1$ always, and we may assume $b>1$. Let $\Pi$ be a finite edge cutset separating $o$ from infinity, let $P$ be the set of far endpoints of the edges of $\Pi$, and let $K$ be the component of $o$ in $T$ with the edges of $\Pi$ removed. If $K$ were infinite, K\H{o}nig's lemma would give an infinite ray from $o$ inside $K$, which avoids $\Pi$; so $K$ is finite. If $x\notin K$, the path from $o$ to $x$ in $T$ leaves $K$ through an edge of $\Pi$, whose far endpoint $v\in P$ is an ancestor of $x$; thus $x\in D(v)$. Using \cref{lem:subtree}, for $t>b$,
-\[
-Z(t)=\sum_{x}t^{-|x|}\le\sum_{x\in K}t^{-|x|}+\sum_{v\in P}\ \sum_{x\in D(v)}t^{-|x|}\le\sum_{x\in K}t^{-|x|}+t^{R}Z(t)\sum_{e\in\Pi}t^{-|e|}.
-\]
-Divide by $Z(t)$ and let $t\downarrow b$. The first term on the right is at most $|K|$, so by \cref{lem:blowup} it vanishes after division, and we obtain
-\[
-\sum_{e\in\Pi}b^{-|e|}\ge b^{-R}.
-\]
-The bound is uniform in $\Pi$, so $\br T\ge b$. In the vertex-transitive case take $o_1=o$; then $R=0$ and the bound reads $\sum_{e\in\Pi}b^{-|e|}\ge1$.
+Let $o_1,\dots,o_r$ represent the orbits of the automorphism group of $G$, and let $R=\max_iD_G(o,o_i)$. Every vertex $x$ lies in the orbit of some $o_i$, so $|B_n(x)|=|B_n(o_i)|\le|B_{n+R}(o)|\le M^R|B_n(o)|$ by \eqref{eq:step}, and $M=\max_i|B_1(o_i)|<\infty$. Thus $G$ is ball quasisubregular with $C\le M^R$. A geodesic spanning tree is rough-geodesic with $k=0$, and \cref{thm:graph} gives $\br T=b$. If $G$ is vertex-transitive, then $|B_n(x)|=|B_n(o)|$ for all $x$, so $C=1$ and the bound of \cref{thm:graph} reads $\sum_{e\in\Pi}b^{-|e|}\ge1$.
 \end{proof}
 
 \begin{proof}[Proof of \cref{cor:cayley}]
-The question concerns infinite groups; for growth of finitely generated groups see Milnor \cite{Milnor1968} and de la Harpe \cite{dlH}. A Cayley graph of an infinite finitely generated group with respect to a finite generating set is infinite, connected, locally finite and vertex-transitive, so \cref{thm:main} applies. The statement on percolation is Lyons's theorem $p_c(T)=1/\br T$ \cite{Lyons1990}.
+By the proof of \cref{thm:main}, $G$ is ball quasisubregular, so it suffices to prove the statement for an infinite, connected, locally finite, ball quasisubregular graph $G$; by \cref{thm:graph}, $b=\lim_n|B_n(o)|^{1/n}$ exists. Let $S_n=\{x:|x|=n\}$ and let $\Pi_n$ be the set of edges joining $S_{n-1}$ to $S_n$.
+
+Let $\lambda>b$. The sets $\Pi_n$, $n\ge1$, are disjoint, and each separates $o$ from infinity. Each edge of $\Pi_n$ has conductance $\lambda^{-n}$, and $|\Pi_n|\le M|S_n|\le M|B_n(o)|$, so $\sum_{e\in\Pi_n}\lambda^{-|e|}\le M|B_n(o)|\lambda^{-n}\to0$ exponentially fast. Hence $\sum_n\bigl(\sum_{e\in\Pi_n}\lambda^{-|e|}\bigr)^{-1}=\infty$, and $\mathrm{RW}_\lambda$ is recurrent by the Nash-Williams criterion \cite[Chapter~2]{LP}.
+
+Let $1\le\lambda<b$, and let $T$ be a geodesic spanning tree of $G$ rooted at $o$ (one exists, see the introduction). For an edge $e$ of $T$, the distance from $o$ to its far endpoint is the same in $T$ as in $G$, so the restriction of the network to $T$ is the network of $\mathrm{RW}_\lambda$ on $T$. By \cref{thm:graph}, $\br T=b>\lambda$, so $\mathrm{RW}_\lambda$ on $T$ is transient \cite{Lyons1990}. Adding the remaining edges of $G$ does not decrease the effective conductance from $o$ to infinity (Rayleigh's monotonicity principle, \cite[Chapter~2]{LP}), so $\mathrm{RW}_\lambda$ on $G$ is transient.
+
+For Cayley graphs: a Cayley graph of an infinite finitely generated group with respect to a finite generating set is infinite, connected, locally finite and vertex-transitive. For growth of finitely generated groups see Milnor \cite{Milnor1968} and de la Harpe \cite{dlH}. The statement on percolation is Lyons's theorem $p_c(T)=1/\br T$ \cite{Lyons1990}.
 \end{proof}
 
 \begin{remark}
-Dead ends of $G$, such as those of the lamplighter group \cite{ClearyTaback}, \cite[Section~3.4]{LP}, cause no difficulty: a subtree $D(v)$ may be finite, and \cref{lem:subtree} only bounds it from above. The proof never asks an individual subtree to be large; the lower bound comes from the whole graph through $Z(t)$, and for a fixed cutset only the finitely many vertices of $K$ are lost.
+Dead ends of $G$, such as those of the lamplighter group \cite{ClearyTaback}, \cite[Section~3.4]{LP}, cause no difficulty: a subtree $D(v)$ may be finite, and \cref{lem:subtree} only bounds it from above. The lower bound on cutsets comes from the whole tree through $Z(t)$, and for a fixed cutset only the finitely many vertices of $K$ are lost.
 \end{remark}
 
 \section*{Acknowledgements and funding}
@@ -159,7 +268,21 @@ The author holds equity in Heights Labs and in Convex Nexus Capital and has a ma
 The code and data for this paper are at \url{https://github.com/yspennstate/geodesic-tree-branching}. The paper is part of the Math Brain project, whose public repository is \url{https://github.com/yspennstate/math-brain-public}~\cite{MathBrainRepo}.
 
 \section*{Declaration of generative AI and AI-assisted technologies}
-The paper comes out of Math Brain, an ongoing project on the use of AI systems for research mathematics. In October 2026 an OpenAI GPT model, running as a research task of that project, proposed the proof of \cref{thm:main} for Cayley graphs. Claude Opus~5.5 (Anthropic), working in Claude Code, audited the proof against the book, extended it to quasi-transitive graphs and wrote the paper, and a second, independent model audit checked it. These checks are not peer review. The author directed the work and is responsible for the content of the paper and for decisions concerning its dissemination.
+The paper comes out of Math Brain, an ongoing project on the use of AI systems for research mathematics. In October 2026 an OpenAI GPT model, running as a research task of that project, proposed the proof of \cref{thm:main} for Cayley graphs. Claude Opus~5.5 (Anthropic), working in Claude Code, audited the proof against the book, extended it to quasi-transitive graphs and wrote the paper, and a second, independent model audit checked it. \Cref{thm:tree,thm:graph} were suggested by Russell Lyons; Claude Opus~5.5 wrote their proofs. These checks are not peer review. The author directed the work and is responsible for the content of the paper and for decisions concerning its dissemination.
+
+\section*{Notation}
+\begin{tabular}{ll}
+$|x|$ & distance from the root $o$ (in $G$ or in $T$, as stated)\\
+$T_n$ & level $n$ of the rooted tree $T$\\
+$B_n(x)$ & ball of radius $n$ about $x$\\
+$D(x)$ & $x$ together with its descendants in $T$\\
+$B_n^+(x)$ & descendants of $x$ at most $n$ levels below $x$\\
+$c(T,o)$ & $\sup_{x,n}|B_n^+(x)|/|B_n(o)|$\\
+$\br T$ & branching number\\
+$\gr T,\ \lgr T,\ \ugr T$ & growth rate, lower and upper growth rates\\
+$Z(t)$ & $\sum_x t^{-|x|}$\\
+$C,\ M,\ k$ & ball comparison constant, $\sup_x|B_1(x)|$, roughness of $T$\\
+\end{tabular}
 
 \bibliographystyle{amsplain}
 \bibliography{references}
