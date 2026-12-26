@@ -8,4 +8,4 @@ A spanning tree T of a graph G, rooted at o, is geodesic if every vertex is at t
 
 The proof rests on a theorem on rooted trees due to Lyons: if the number of vertices in the first n levels below every vertex is at most a constant multiple of the number in the ball of radius n about the root, then the branching number equals the growth rate. This contains Furstenberg's theorem on subperiodic trees, as reinterpreted by Lyons. A version for graphs covers rough-geodesic spanning trees of ball quasisubregular graphs.
 
-Files: `paper.pdf`, and its source `paper.tex` with `references.bib` (amsart, cleveref; compile with pdflatex and bibtex).
+Files: [`paper.pdf`](paper.pdf), and its source `paper.tex` with `references.bib` (amsart, cleveref; compile with pdflatex and bibtex).
